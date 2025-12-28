@@ -1,0 +1,40 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:18
+    container_name: my_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - my_volume:/var/lib/postgresql
+    networks:
+      - my_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    container_name: my_server
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/mydb?schema=public
+    ports:
+      - "3000:3000"
+    networks:
+      - my_network
+
+volumes:
+  my_volume:
+
+networks:
+  my_network:
